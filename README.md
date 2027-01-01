@@ -41,9 +41,9 @@ This project does not claim to be the first closed-loop LLM test generator. Its 
 | --- | --- | --- |
 | Error detection ratio (detected mutants / injected mutants) | Kill rate (killed runs / mutant runs), per suite | A run is one suite, one mutant and one clock setting; 15 hand-written mutants |
 | Branch, statement and toggle coverage (formal, JasperGold) | Predefined UART functional-bin coverage (10 bins) and mutation kill rate | Not a structural-coverage counterpart; no Verilator coverage.dat/coverage.info is archived in the current audit. |
-| N / S / P: generated, syntax-correct and FPV-passed assertions | Scenarios generated, validated by the framework, then simulated | Different output and checking method; some raw Phase 3 session logs are not archived, so complete per-call provenance is not claimed. |
+| N / S / P: generated, syntax-correct and FPV-passed assertions | Scenarios generated, validated by the framework, then simulated | Different output and checking method. The 2026-10-10 initial prompt, raw response, validated scenarios, summary and execution logs are archived; per-CPB simulation directories are not. |
 | Module-level coverage tables | Per-module coverage | Planned with the hierarchy extension |
-| No cost reporting | About 15,050 tokens in and 2,000 out per generation, mean 28.9 s over 5 trials | Free-tier model, no monetary cost |
+| No cost reporting | Five raw Hermes calls: mean 13,412 input tokens and 2,031 output tokens; recorded wall-time mean 33.64 s (28.51–45.14 s) | Free-tier endpoint used; monetary cost was not measured |
 
 ## Key results (UART; TX and RX in baseline and optimized versions)
 
@@ -73,10 +73,11 @@ Structural RTL line and toggle coverage are omitted because the corresponding Ve
 
 **Supported by the evidence**
 
-- In the corrected-checker 15-mutant study, five fresh AI suites achieved 300/300 kills; protocol-aware random achieved 82.0% and payload-only random achieved 47.3%.
+- In the corrected-checker 15-mutant study, five fresh AI suites achieved 300/300 kills; protocol-aware random achieved 82.0% and payload-only random achieved 47.34%.
+- ALU equivalence passed 2,048/2,048 checks and mapped area fell 13.28%. Estimated power reduction is 14.78% at 5 fF output load; the separate 0.005 fF report gives 15.68%.
 - The optimized receiver is equivalent to the baseline on the tested stimulus, and the hybrid reduces area by 5.55%.
 - Coverage feedback was exercised in the FSM study. The previously stated FIFO 90% to 100% improvement is not retained because its supporting result artifact is not archived in the current repository snapshot.
-- Provenance is available for archived generation records; because some raw Phase 3 session and execution logs are absent from this repository snapshot, complete per-call traceability is not claimed.
+- The recovered 2026-10-10 baseline contains the original Phase 2 knowledge JSON and Phase 3 prompt, raw response, validated scenarios, summary and execution logs. Its four UART source fingerprints match the current RTL; it predates the later module-requirements prompt extension.
 
 **Not claimed**
 
@@ -87,13 +88,13 @@ Structural RTL line and toggle coverage are omitted because the corresponding Ve
 
 ## Limitations
 
-- **Oracle changed after the fact.** The first checker could not see the reset-timing fault (0 of 108 detections for every suite). The oracle was extended with stronger assertions, giving 52 of 108 kills, without changing any scenario. Only that one mutant differs between the two checkers.
-- **A post-hoc mutant.** The fifteenth mutant was added after the coverage analysis showed that only the AI suites executed the false-start branch. Its result is the same under both checkers.
+- **Oracle changed after the fact.** The original checker missed the reset-timing mutant in 108/108 runs. The first extension killed 52/108 without changing scenarios. A later 14-mutant corrected-checker study reports 100% for five fresh AI suites and balanced-directed, 81.43% for protocol random, and 50.71% for payload random. In the separate 15-mutant study, the initial checker scored 93.33% for AI/directed; the corrected checker later scored 100% for AI/directed, 82.0% for protocol random and 47.34% for payload random.
+- **A post-hoc mutant.** The fifteenth mutant was added after coverage analysis showed that only AI suites executed the false-start branch. Treat this as an exploratory extension, not a pre-registered unbiased comparison.
 - **Bins and mutants overlap by design,** so informed suites beat uninformed random suites partly by construction.
 - **The LLM selects from a hand-written menu** of five scenario kinds, with a hand-written contract. The 10-of-10 bin result partly reflects that, which is the gap the planned hierarchy step addresses.
 - **Narrow scope:** one small design and simulation rather than formal analysis; the initial 10-bin comparison is at one clock divider. Structural line/toggle coverage is not supported by archived coverage artifacts.
-- **Archive gaps:** Phase 2's generated `uart_knowledge.json` and some Phase 3 raw/session logs are not committed; those exact runs cannot be independently replayed from this repository snapshot.
-- **ALU power claim:** do not quote an ALU power-reduction percentage until the earlier 14.78% summary figure is reconciled with the detailed JSON's 15.68% value and raw PPA evidence.
+- **Archive boundary:** The original 2026-10-10 Phase 2 JSON and Phase 3 baseline records are now preserved under `phase_workflow/phase_02_parsing/results/archive_2026-10-10/` and `phase_workflow/phase_03_ai_verification/results/archive_2026-10-10/`. This is the pre-module-requirements baseline, not a run of the later AssertMiner-aligned prompt. The archive does not include every per-CPB simulation directory.
+- **ALU power conditions:** 14.78% is the estimated reduction at 5 fF output load; 15.68% is the separate Day 30 report at SDC load 0.005 in the Liberty 1 fF capacitance unit. These are different load conditions, not conflicting results. State the load with either figure.
 - **CI:** no GitHub Actions workflow runs were present in the audited repository snapshot; do not describe the project as CI-validated.
 - **Estimates:** power uses an assumed activity; timing slack is nearly identical for all variants.
 - **Reproducibility risk:** a free model tier expired once during the project (HTTP 404 on `solar-pro4:free`). Pin the model, as below.
@@ -123,8 +124,8 @@ python3 validate_project_results.py
 | Path | Contents |
 | --- | --- |
 | `phase_workflow/phase_01_rtl` | Benchmark RTL, including the UART variants |
-| `phase_workflow/phase_02_parsing` | PyVerilog AST extraction; `uart_knowledge.json` is generated at runtime and is not committed in this snapshot |
-| `phase_workflow/phase_03_ai_verification` | Hermes bridge, scenario generation, testbench generator and results |
+| `phase_workflow/phase_02_parsing` | PyVerilog AST extraction; the 2026-10-10 baseline knowledge JSON is archived under `results/archive_2026-10-10/`; the later module-specification output is generated at runtime |
+| `phase_workflow/phase_03_ai_verification` | Hermes bridge, scenario generation and testbench generator; the original 2026-10-10 baseline records are archived under `results/archive_2026-10-10/` |
 | `phase_workflow/phase_04_uart_novelty` | UART integrated research report |
 | `phase_workflow/evaluation` | Fault injection, feedback closure and repeatability studies |
 | `phase_workflow/tools` | Mutation and checker tools, including the `phase4e_*` extension |
