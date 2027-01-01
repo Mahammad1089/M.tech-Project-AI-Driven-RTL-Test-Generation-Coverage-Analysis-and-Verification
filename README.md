@@ -93,7 +93,7 @@ Structural RTL line and toggle coverage are omitted because the corresponding Ve
 - **Bins and mutants overlap by design,** so informed suites beat uninformed random suites partly by construction.
 - **The LLM selects from a hand-written menu** of five scenario kinds, with a hand-written contract. The 10-of-10 bin result partly reflects that, which is the gap the planned hierarchy step addresses.
 - **Narrow scope:** one small design and simulation rather than formal analysis; the initial 10-bin comparison is at one clock divider. Structural line/toggle coverage is not supported by archived coverage artifacts.
-- **Archive boundary:** The original 2026-10-10 Phase 2 JSON and Phase 3 baseline records are now preserved under `phase_workflow/phase_02_parsing/results/archive_2026-10-10/` and `phase_workflow/phase_03_ai_verification/results/archive_2026-10-10/`. This is the pre-module-requirements baseline, not a run of the later AssertMiner-aligned prompt. The archive does not include every per-CPB simulation directory.
+- **Archive boundary:** The recovered 2026-10-10 Phase 2 JSON and Phase 3 baseline records are supplied in the separate recovery ZIP and documented with checksums in `docs/reference-evidence/PHASE23_RECOVERY.md`; the ZIP itself is not committed to this repository. This is the pre-module-requirements baseline, not a run of the later AssertMiner-aligned prompt. The recovery archive does not include every per-CPB simulation directory.
 - **ALU power conditions:** 14.78% is the estimated reduction at 5 fF output load; 15.68% is the separate Day 30 report at SDC load 0.005 in the Liberty 1 fF capacitance unit. These are different load conditions, not conflicting results. State the load with either figure.
 - **CI:** no GitHub Actions workflow runs were present in the audited repository snapshot; do not describe the project as CI-validated.
 - **Estimates:** power uses an assumed activity; timing slack is nearly identical for all variants.
@@ -124,8 +124,8 @@ python3 validate_project_results.py
 | Path | Contents |
 | --- | --- |
 | `phase_workflow/phase_01_rtl` | Benchmark RTL, including the UART variants |
-| `phase_workflow/phase_02_parsing` | PyVerilog AST extraction; the 2026-10-10 baseline knowledge JSON is archived under `results/archive_2026-10-10/`; the later module-specification output is generated at runtime |
-| `phase_workflow/phase_03_ai_verification` | Hermes bridge, scenario generation and testbench generator; the original 2026-10-10 baseline records are archived under `results/archive_2026-10-10/` |
+| `phase_workflow/phase_02_parsing` | PyVerilog AST extraction; the recovered 2026-10-10 baseline knowledge JSON is in the separate recovery ZIP; the later module-specification output is generated at runtime |
+| `phase_workflow/phase_03_ai_verification` | Hermes bridge, scenario generation and testbench generator; the recovered 2026-10-10 baseline records are in the separate recovery ZIP |
 | `phase_workflow/phase_04_uart_novelty` | UART integrated research report |
 | `phase_workflow/evaluation` | Fault injection, feedback closure and repeatability studies |
 | `phase_workflow/tools` | Mutation and checker tools, including the `phase4e_*` extension |
