@@ -74,7 +74,7 @@ between addition and subtraction.
 Functional equivalence:
 2048 / 2048 comparisons passed.
 
-Nangate45 PPA at 5 fF output loading:
+Nangate45 PPA at 5 fF output loading (separate sensitivity report):
 
 Original:
 - Mapped area: 68.096 um^2
@@ -88,7 +88,7 @@ Optimized:
 
 Measured improvements under this model:
 - Cell area reduction: 13.28%
-- Estimated power reduction: 14.78%
+- Estimated power reduction: 14.78% at 5 fF output loading. The separate Day 30 report at SDC load 0.005 (Liberty capacitance unit 1 fF) reports 15.68%; these are different load conditions.
 - Setup slack improvement: 50 ps
 
 These are pre-layout technology-mapped estimates.
@@ -425,3 +425,12 @@ switching activity.
 Simulation logs and temporary executables may be
 excluded from Git and should be preserved separately
 as verification evidence.
+
+
+### Evidence provenance clarification
+
+The recovered 10 October 2026 Phase 2 knowledge JSON and Phase 3 baseline records are retained in the separate `phase23_recovered_evidence.zip` bundle. The baseline knowledge JSON records the four UART module hashes and predates the later module-level specification extension. These archived outputs are not a fresh run of the later parser/prompt revision. The recovery manifest records source archive and per-file SHA-256 checksums.
+
+### CI status
+
+Do not describe the repository as CI-validated unless a GitHub Actions run is available and passing. The audit found no workflow runs in the audited snapshot.

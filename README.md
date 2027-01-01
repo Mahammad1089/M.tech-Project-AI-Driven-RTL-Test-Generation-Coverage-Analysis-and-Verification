@@ -4,7 +4,7 @@ M.Tech major project, VLSI Design, Department of ECE, RGMCET (Autonomous).
 
 ## Summary
 
-An LLM-generated test suite detected all 15 injected faults in a UART design at four clock-divider settings (300 of 300 mutant runs), while same-budget random suites detected 47% to 82%. The project builds a coverage-driven flow in which an LLM proposes RTL test scenarios from AST-extracted design knowledge, and measures them with function-bin coverage, RTL line coverage and mutation testing. It is a complementary study to AssertMiner-pro (see below), not a reproduction or a replacement of it.
+Five fresh LLM-generated suites detected all 15 injected faults in a UART design at four clock-divider settings (300/300 mutant runs); protocol-aware and payload-only random suites detected 82.0% and 47.3%, respectively, in the corrected-checker study. The project builds a coverage-driven flow in which an LLM proposes RTL test scenarios from AST-extracted design knowledge and evaluates them with function-bin coverage, simulation checks and mutation testing. Structural RTL line/toggle coverage is not claimed in this evidence snapshot because the corresponding Verilator coverage artifacts are not archived. This is a complementary study to AssertMiner-pro (see below), not a reproduction or replacement of it.
 
 ## Relationship to the base paper
 
@@ -17,7 +17,7 @@ This project keeps the idea of grounding the LLM in AST-extracted structure and 
 | | AssertMiner-pro | This project |
 | --- | --- | --- |
 | LLM output | SVA assertions | Test scenarios, validated before simulation |
-| Generation | One pass, invalid assertions filtered out | Feedback of coverage gaps into the next prompt (shown on the FSM and FIFO studies) |
+| Generation | One pass, invalid assertions filtered out | Coverage feedback into the next prompt (FSM study); no FIFO 90% to 100% closure claim is made in this evidence snapshot |
 | Evaluation tools | JasperGold (formal), commercial | Icarus Verilog, Verilator, Yosys, PyVerilog (open source) |
 | Model | GPT-4o | `upstage/solar-mini4:free` through Hermes Agent v0.21.3, one call per generation |
 | Top-down hierarchical specs | Yes, the central contribution | **Not yet implemented; planned** (see Roadmap) |
@@ -33,17 +33,17 @@ Several recent works also close the loop between an LLM and coverage feedback fo
 - ChipFuzzer, an LLM-driven hardware fuzzing framework with a coverage-guided stage (arXiv 2607.10340).
 - An earlier study feeding EDA-tool coverage reports back into LLM testbench generation (arXiv 2406.17132).
 
-This project does not claim to be the first closed-loop LLM test generator. Its distinguishing elements are the AST-grounded knowledge step, the fault-injection evaluation with an explicitly extended oracle, and full provenance of every LLM call.
+This project does not claim to be the first closed-loop LLM test generator. Its distinguishing elements are the AST-grounded knowledge step, the fault-injection evaluation with an explicitly extended oracle, and recorded provenance for the archived LLM runs.
 
 ## Metric mapping to the base paper
 
 | Base paper | This project | Note |
 | --- | --- | --- |
 | Error detection ratio (detected mutants / injected mutants) | Kill rate (killed runs / mutant runs), per suite | A run is one suite, one mutant and one clock setting; 15 hand-written mutants |
-| Branch, statement and toggle coverage (formal, JasperGold) | RTL line coverage (closest counterpart to statement coverage) and toggle coverage, from Verilator simulation | Branch coverage is not measured. Not directly comparable with formal results |
-| N / S / P: generated, syntax-correct and FPV-passed assertions | Scenarios generated, validated by the framework, then simulated | Reported per generation call |
+| Branch, statement and toggle coverage (formal, JasperGold) | Predefined UART functional-bin coverage (10 bins) and mutation kill rate | Not a structural-coverage counterpart; no Verilator coverage.dat/coverage.info is archived in the current audit. |
+| N / S / P: generated, syntax-correct and FPV-passed assertions | Scenarios generated, validated by the framework, then simulated | Different output and checking method. The 2026-10-10 initial prompt, raw response, validated scenarios, summary and execution logs are archived; per-CPB simulation directories are not. |
 | Module-level coverage tables | Per-module coverage | Planned with the hierarchy extension |
-| No cost reporting | About 15,050 tokens in and 2,000 out per generation, mean 28.9 s over 5 trials | Free-tier model, no monetary cost |
+| No cost reporting | Five raw Hermes calls: mean 13,412 input tokens and 2,031 output tokens; recorded wall-time mean 33.64 s (28.51–45.14 s) | Free-tier endpoint used; monetary cost was not measured |
 
 ## Key results (UART; TX and RX in baseline and optimized versions)
 
@@ -51,14 +51,13 @@ This project does not claim to be the first closed-loop LLM test generator. Its 
 
 **Area and power** (Nangate 45 nm typical, 10 ns clock). The selected hybrid (baseline TX with optimized RX) is 425.600 um^2 against 450.604 um^2, a 5.55% reduction, with 1.0% lower estimated power. The optimized TX alone is larger and uses more power, so it was rejected. Power assumes 0.1 transitions per ns.
 
-**Coverage at clock divider 16.**
+**Functional-bin coverage at clock divider 16.**
 
 | Measure | Directed | Random | AI suite |
 | --- | --- | --- | --- |
 | Function bins (of 10) | 6 | 2 | 10 |
-| RTL line coverage, all lines | 92.6% | 92.6% | 97.1% |
-| RTL line coverage, excluding 4 unreachable `default` branches | 95.4% | 95.4% | 100% |
-| Toggle coverage (includes testbench) | 64.3% | 66.1% | 66.1% |
+
+Structural RTL line and toggle coverage are omitted because the corresponding Verilator coverage artifacts are not present in the current repository snapshot.
 
 **Fault injection** (15 mutants, 27 suites, 4 clock settings, 1,620 runs, 108 clean controls with no false alarms).
 
@@ -74,10 +73,11 @@ This project does not claim to be the first closed-loop LLM test generator. Its 
 
 **Supported by the evidence**
 
-- Bin-informed AI generation detects faults that same-budget random testing misses, in all 5 independent trials at all 4 clock settings.
+- In the corrected-checker 15-mutant study, five fresh AI suites achieved 300/300 kills; protocol-aware random achieved 82.0% and payload-only random achieved 47.34%.
+- ALU equivalence passed 2,048/2,048 checks and mapped area fell 13.28%. Estimated power reduction is 14.78% at 5 fF output load; the separate 0.005 fF report gives 15.68%.
 - The optimized receiver is equivalent to the baseline on the tested stimulus, and the hybrid reduces area by 5.55%.
-- On the FSM and FIFO studies, feeding coverage gaps back into generation closed them (FSM: +25.0 points; FIFO: 90% to 100% with one extra scenario).
-- Every LLM call is traceable to a session record with model, tokens and prompt.
+- Coverage feedback was exercised in the FSM study. The previously stated FIFO 90% to 100% improvement is not retained because its supporting result artifact is not archived in the current repository snapshot.
+- The recovered 2026-10-10 baseline contains the original Phase 2 knowledge JSON and Phase 3 prompt, raw response, validated scenarios, summary and execution logs. Its four UART source fingerprints match the current RTL; it predates the later module-requirements prompt extension.
 
 **Not claimed**
 
@@ -88,11 +88,14 @@ This project does not claim to be the first closed-loop LLM test generator. Its 
 
 ## Limitations
 
-- **Oracle changed after the fact.** The first checker could not see the reset-timing fault (0 of 108 detections for every suite). The oracle was extended with stronger assertions, giving 52 of 108 kills, without changing any scenario. Only that one mutant differs between the two checkers.
-- **A post-hoc mutant.** The fifteenth mutant was added after the coverage analysis showed that only the AI suites executed the false-start branch. Its result is the same under both checkers.
+- **Oracle changed after the fact.** The original checker missed the reset-timing mutant in 108/108 runs. The first extension killed 52/108 without changing scenarios. A later 14-mutant corrected-checker study reports 100% for five fresh AI suites and balanced-directed, 81.43% for protocol random, and 50.71% for payload random. In the separate 15-mutant study, the initial checker scored 93.33% for AI/directed; the corrected checker later scored 100% for AI/directed, 82.0% for protocol random and 47.34% for payload random.
+- **A post-hoc mutant.** The fifteenth mutant was added after coverage analysis showed that only AI suites executed the false-start branch. Treat this as an exploratory extension, not a pre-registered unbiased comparison.
 - **Bins and mutants overlap by design,** so informed suites beat uninformed random suites partly by construction.
 - **The LLM selects from a hand-written menu** of five scenario kinds, with a hand-written contract. The 10-of-10 bin result partly reflects that, which is the gap the planned hierarchy step addresses.
-- **Narrow scope:** one small design, simulation rather than formal analysis, coverage at one clock divider, one AI suite in the line-coverage measurement.
+- **Narrow scope:** one small design and simulation rather than formal analysis; the initial 10-bin comparison is at one clock divider. Structural line/toggle coverage is not supported by archived coverage artifacts.
+- **Archive boundary:** The original 2026-10-10 Phase 2 JSON and Phase 3 baseline records are now preserved under `phase_workflow/phase_02_parsing/results/archive_2026-10-10/` and `phase_workflow/phase_03_ai_verification/results/archive_2026-10-10/`. This is the pre-module-requirements baseline, not a run of the later AssertMiner-aligned prompt. The archive does not include every per-CPB simulation directory.
+- **ALU power conditions:** 14.78% is the estimated reduction at 5 fF output load; 15.68% is the separate Day 30 report at SDC load 0.005 in the Liberty 1 fF capacitance unit. These are different load conditions, not conflicting results. State the load with either figure.
+- **CI:** no GitHub Actions workflow runs were present in the audited repository snapshot; do not describe the project as CI-validated.
 - **Estimates:** power uses an assumed activity; timing slack is nearly identical for all variants.
 - **Reproducibility risk:** a free model tier expired once during the project (HTTP 404 on `solar-pro4:free`). Pin the model, as below.
 
@@ -121,8 +124,8 @@ python3 validate_project_results.py
 | Path | Contents |
 | --- | --- |
 | `phase_workflow/phase_01_rtl` | Benchmark RTL, including the UART variants |
-| `phase_workflow/phase_02_parsing` | PyVerilog AST extraction and saved knowledge JSON |
-| `phase_workflow/phase_03_ai_verification` | Hermes bridge, scenario generation, testbench generator and results |
+| `phase_workflow/phase_02_parsing` | PyVerilog AST extraction; the 2026-10-10 baseline knowledge JSON is archived under `results/archive_2026-10-10/`; the later module-specification output is generated at runtime |
+| `phase_workflow/phase_03_ai_verification` | Hermes bridge, scenario generation and testbench generator; the original 2026-10-10 baseline records are archived under `results/archive_2026-10-10/` |
 | `phase_workflow/phase_04_uart_novelty` | UART integrated research report |
 | `phase_workflow/evaluation` | Fault injection, feedback closure and repeatability studies |
 | `phase_workflow/tools` | Mutation and checker tools, including the `phase4e_*` extension |
